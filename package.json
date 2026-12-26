@@ -1,0 +1,11 @@
+{
+  "name": "accent-miles",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^2.4.0"
+  },
+  "devDependencies": {
+    "@vercel/node": "^5.0.0"
+  }
+}
