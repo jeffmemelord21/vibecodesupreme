@@ -1,54 +1,163 @@
+// Save as: api/judge-accent.ts
+// Install: npm install @google/genai
+// In Vercel -> Project Settings -> Environment Variables, add GEMINI_API_KEY.
+
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { GoogleGenAI } from "@google/genai";
 
-const MAX_CLIP_SECONDS = Number(process.env.MAX_CLIP_SECONDS || 10);
-const MAX_AUDIO_BYTES = Number(process.env.MAX_AUDIO_BYTES || 1572864);
-const MAX_PER_USER_PER_DAY = Number(process.env.MAX_ATTEMPTS_PER_USER_PER_DAY || 6);
-const MAX_GLOBAL_PER_DAY = Number(process.env.MAX_DAILY_GLOBAL_ATTEMPTS || 100);
+const MAX_CLIP_SECONDS = 10;
+const MAX_AUDIO_BYTES = 1572864;
+const MAX_PER_USER_PER_DAY = 5;
+const MAX_GLOBAL_PER_DAY = 100;
 
 const DEFAULT_ACCENTS = [
   {
-    id: "british",
-    country: "United Kingdom",
-    code: "GB",
-    label: "Posh British (RP)",
-    hint: "Non-rhotic vowels, clipped T sounds, exaggerated tea-and-royalty cadence.",
+    "id": "british",
+    "country": "United Kingdom",
+    "code": "GB",
+    "label": "Posh British (RP)",
+    "hint": "Non-rhotic vowels, clipped T sounds, exaggerated tea-and-royalty cadence."
   },
   {
-    id: "french",
-    country: "France",
-    code: "FR",
-    label: "Exaggerated French",
-    hint: "Uvular R sounds, nasal vowels, dropped initial H, rising phrase endings.",
+    "id": "french",
+    "country": "France",
+    "code": "FR",
+    "label": "Exaggerated French",
+    "hint": "Uvular R sounds, nasal vowels, dropped initial H, rising phrase endings."
   },
   {
-    id: "spanish",
-    country: "Spain",
-    code: "ES",
-    label: "Theatrical Spanish",
-    hint: "Rolled or tapped R, crisp five pure vowels, syllable-timed rhythm.",
+    "id": "spanish",
+    "country": "Spain",
+    "code": "ES",
+    "label": "Theatrical Spanish",
+    "hint": "Rolled or tapped R, crisp five pure vowels, syllable-timed rhythm."
   },
   {
-    id: "indian",
-    country: "India",
-    code: "IN",
-    label: "Exaggerated Indian",
-    hint: "Retroflex T/D consonants, V/W blend, lilting melodic stress and cadence.",
+    "id": "indian",
+    "country": "India",
+    "code": "IN",
+    "label": "Exaggerated Indian",
+    "hint": "Retroflex T/D consonants, V/W blend, lilting melodic stress and cadence."
   },
   {
-    id: "chinese",
-    country: "China",
-    code: "CN",
-    label: "Exaggerated Chinese",
-    hint: "Syllable-timed clipped cadence, softened final consonants, strong pitch shifts.",
+    "id": "chinese",
+    "country": "China",
+    "code": "CN",
+    "label": "Exaggerated Chinese",
+    "hint": "Syllable-timed clipped cadence, softened final consonants, strong pitch shifts."
   },
   {
-    id: "american",
-    country: "United States",
-    code: "US",
-    label: "Exaggerated American",
-    hint: "Hard rhotic R, flapped T/D, wide stretched vowels, drawled cadence.",
+    "id": "american",
+    "country": "United States",
+    "code": "US",
+    "label": "Exaggerated American",
+    "hint": "Hard rhotic R, flapped T/D, wide stretched vowels, drawled cadence."
   },
+  {
+    "id": "filipino",
+    "country": "Philippines",
+    "code": "PH",
+    "label": "Filipino (Tagalog-style)",
+    "hint": "F to P and V to B shifts, TH to D/T, unaspirated stops, bouncy syllable timing."
+  },
+  {
+    "id": "australian",
+    "country": "Australia",
+    "code": "AU",
+    "label": "Broad Australian",
+    "hint": "Rising terminal intonation, elongated vowel shifts, bright nasal twang."
+  },
+  {
+    "id": "irish",
+    "country": "Ireland",
+    "code": "IE",
+    "label": "Exaggerated Irish",
+    "hint": "Lilting melodic cadence, dental TH to T/D, rounded R, clear L."
+  },
+  {
+    "id": "italian",
+    "country": "Italy",
+    "code": "IT",
+    "label": "Theatrical Italian",
+    "hint": "Added trailing vowels, big pitch swings, rolled R, doubled consonants."
+  },
+  {
+    "id": "german",
+    "country": "Germany",
+    "code": "DE",
+    "label": "Exaggerated German",
+    "hint": "W to V, TH to Z/S, crisp final devoicing, guttural R, firm glottal onsets."
+  },
+  {
+    "id": "russian",
+    "country": "Russia",
+    "code": "RU",
+    "label": "Exaggerated Russian",
+    "hint": "Palatalized consonants, dark L, TH to Z/S, strong heavy stress-timing."
+  },
+  {
+    "id": "japanese",
+    "country": "Japan",
+    "code": "JP",
+    "label": "Exaggerated Japanese",
+    "hint": "L/R flap blend, added vowel beats (CV rhythm), crisp pitch accent."
+  },
+  {
+    "id": "korean",
+    "country": "South Korea",
+    "code": "KR",
+    "label": "Exaggerated Korean",
+    "hint": "Even syllable beats, F to P, V to B, Z to J shifts, tense crisp stops."
+  },
+  {
+    "id": "nigerian",
+    "country": "Nigeria",
+    "code": "NG",
+    "label": "Nigerian English",
+    "hint": "Pure monophthong vowels, TH to T/D, punchy syllable-timed stepped tones."
+  },
+  {
+    "id": "south_african",
+    "country": "South Africa",
+    "code": "ZA",
+    "label": "South African",
+    "hint": "Raised short front vowels, flat clipped T, distinctive rounded diphthongs."
+  },
+  {
+    "id": "jamaican",
+    "country": "Jamaica",
+    "code": "JM",
+    "label": "Jamaican Patois-style",
+    "hint": "Melodic sing-song cadence, dropped H, TH to T/D, rhythmic patois vowels."
+  },
+  {
+    "id": "brazilian",
+    "country": "Brazil",
+    "code": "BR",
+    "label": "Brazilian Portuguese-style",
+    "hint": "Initial R pronounced like H, palatalized T/D before I, trailing '-ee' sound."
+  },
+  {
+    "id": "greek",
+    "country": "Greece",
+    "code": "GR",
+    "label": "Exaggerated Greek",
+    "hint": "Strong tapped or rolled R, pure five vowels, crisp hard K/G, sharp S."
+  },
+  {
+    "id": "swedish",
+    "country": "Sweden",
+    "code": "SE",
+    "label": "Exaggerated Swedish",
+    "hint": "Bouncy sing-song two-tone pitch contour, bright front vowels, sharp S."
+  },
+  {
+    "id": "polish",
+    "country": "Poland",
+    "code": "PL",
+    "label": "Exaggerated Polish",
+    "hint": "Heavy sibilants (SH/CH/Z), W to V, penultimate stress, hardened endings."
+  }
 ];
 
 const MIME_MAP: Record<string, string> = {
@@ -107,7 +216,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const accents = Array.isArray(customAccents) && customAccents.length === 6 ? customAccents : DEFAULT_ACCENTS;
+  const accents = Array.isArray(customAccents) && customAccents.length >= 6 && customAccents.length <= 30 ? customAccents : DEFAULT_ACCENTS;
   const ids = accents.map((a: { id: string }) => a.id);
 
   try {
@@ -117,18 +226,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         { type: "audio", mime_type: mimeType, data: cleanBase64 },
         {
           type: "text",
-          text:
-            "Classify into one of:\n" +
-            accents
-              .map(
-                (a: { id: string; country: string; label: string; hint?: string }, i: number) =>
-                  `${i + 1}. ${a.id} (${a.country} - ${a.label})${a.hint ? ": " + a.hint : ""}`,
-              )
-              .join("\n"),
+          text: "Classify into one of:\n" +
+            accents.map((a: { id: string; country: string; label: string; hint?: string }, i: number) =>
+              `${i + 1}. ${a.id} (${a.country} - ${a.label})${a.hint ? ": " + a.hint : ""}`
+            ).join("\n"),
         },
       ],
       system_instruction:
-        "Accent judge for a voice-impression game. Pick 1 accentId by pronunciation/cadence (ignore literal words). Keep note under 8 words.",
+        "Accent judge for a voice-impression game. Pick 1 accentId by pronunciation/cadence (ignore literal words). Return top 6 closest scores summing to ~100. Keep note under 8 words.",
       generation_config: { thinking_level: "minimal" },
       response_format: {
         type: "text",
