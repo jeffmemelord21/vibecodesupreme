@@ -37,7 +37,7 @@ const DEFAULT_ACCENTS = [
     "country": "India",
     "code": "IN",
     "label": "Exaggerated Indian",
-    "hint": "Retroflex T/D consonants, V/W blend, lilting melodic stress and cadence."
+    "hint": "Heavy curled-back retroflex T/D, V/W labiodental merge, big lilting sing-song pitch swings, crisp S vs SH."
   },
   {
     "id": "chinese",
@@ -157,6 +157,20 @@ const DEFAULT_ACCENTS = [
     "code": "PL",
     "label": "Exaggerated Polish",
     "hint": "Heavy sibilants (SH/CH/Z), W to V, penultimate stress, hardened endings."
+  },
+  {
+    "id": "nepalese",
+    "country": "Nepal",
+    "code": "NP",
+    "label": "Nepalese (Nepali-style)",
+    "hint": "Softer dental T/D (not curled retroflex), F to ph/p and V to bh/b, flatter steadier even pitch, light tapped R."
+  },
+  {
+    "id": "romanian",
+    "country": "Romania",
+    "code": "RO",
+    "label": "Exaggerated Romanian",
+    "hint": "Crisp Romance vowels with central schwa, strong rolled R, TH to T/D, brisk even rhythm without Slavic dark L."
   }
 ];
 
@@ -233,7 +247,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         },
       ],
       system_instruction:
-        "Accent judge for a voice-impression game. Pick 1 accentId by pronunciation/cadence (ignore literal words). Return top 6 closest scores summing to ~100. Keep note under 8 words.",
+        "Accent judge for a voice-impression game. Pick 1 accentId by pronunciation, consonants, and cadence (ignore literal words). Distinguish closely related pairs carefully: Nepali has softer dental T/D, F->ph/p and V->bh/b, flatter steady pitch; Indian has heavy curled-back retroflex T/D, V/W merge, and big lilting pitch swings. Romanian has rolled R and crisp Romance vowels with central schwa (not Russian dark L or Italian trailing vowels). Return top 6 closest scores summing to ~100. Keep note under 8 words.",
       generation_config: { thinking_level: "minimal" },
       response_format: {
         type: "text",
